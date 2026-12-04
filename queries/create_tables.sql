@@ -145,6 +145,37 @@ CREATE TABLE IF NOT EXISTS ${SCHEMA}.payments_by_counties
     CONSTRAINT uc_payments_by_counties UNIQUE (title_id, subtitle_id, program_id, sub_program_id, county_fips_code, year, commodity_code)
 );
 
+CREATE TABLE IF NOT EXISTS ${SCHEMA}.payments_by_congressional_districts
+(
+    id bigint NOT NULL GENERATED ALWAYS AS IDENTITY ( INCREMENT 1 START 100 MINVALUE 100 MAXVALUE 1000000 CACHE 1 ),
+    title_id smallint,
+    subtitle_id smallint,
+    program_id smallint,
+    sub_program_id smallint,
+    sub_sub_program_id smallint,
+    practice_category_id smallint,
+    cd_fips_code character varying(7) NOT NULL,
+    year smallint NOT NULL,
+    payment numeric(14, 2),
+    recipient_count bigint,
+    base_acres numeric(10, 2),
+    farm_count bigint,
+    contract_count bigint,
+    premium_policy_count bigint,
+    liability_amount bigint,
+    premium_amount bigint,
+    premium_subsidy_amount bigint,
+    indemnity_amount bigint,
+    farmer_premium_amount bigint,
+    loss_ratio numeric,
+    net_farmer_benefit_amount bigint,
+    practice_code character varying(100),
+    practice_code_variant character varying(100),
+    commodity_code smallint,
+    CONSTRAINT pk_payments_by_congressional_districts PRIMARY KEY (id),
+    CONSTRAINT uc_payments_by_congressional_districts UNIQUE (title_id, subtitle_id, program_id, sub_program_id, cd_fips_code, year, commodity_code)
+);
+
 CREATE TABLE IF NOT EXISTS ${SCHEMA}.commodities
 (
     code smallint NOT NULL,
@@ -347,6 +378,70 @@ ALTER TABLE IF EXISTS ${SCHEMA}.payments_by_counties
 
 ALTER TABLE IF EXISTS ${SCHEMA}.payments_by_counties
     ADD CONSTRAINT fk_payments_by_counties_commodity_code FOREIGN KEY (commodity_code)
+    REFERENCES ${SCHEMA}.commodities (code) MATCH SIMPLE
+    ON UPDATE NO ACTION
+    ON DELETE NO ACTION
+    NOT VALID;
+
+
+ALTER TABLE IF EXISTS ${SCHEMA}.payments_by_congressional_districts
+    ADD CONSTRAINT fk_payments_by_congressional_districts_programs_id FOREIGN KEY (program_id)
+    REFERENCES ${SCHEMA}.programs (id) MATCH SIMPLE
+    ON UPDATE NO ACTION
+    ON DELETE NO ACTION
+    NOT VALID;
+
+
+ALTER TABLE IF EXISTS ${SCHEMA}.payments_by_congressional_districts
+    ADD CONSTRAINT fk_payments_by_congressional_districts_titles_id FOREIGN KEY (title_id)
+    REFERENCES ${SCHEMA}.titles (id) MATCH SIMPLE
+    ON UPDATE CASCADE
+    ON DELETE CASCADE
+    NOT VALID;
+
+
+ALTER TABLE IF EXISTS ${SCHEMA}.payments_by_congressional_districts
+    ADD CONSTRAINT fk_payments_by_congressional_districts_subtitles_id FOREIGN KEY (subtitle_id)
+    REFERENCES ${SCHEMA}.subtitles (id) MATCH SIMPLE
+    ON UPDATE NO ACTION
+    ON DELETE NO ACTION
+    NOT VALID;
+
+
+ALTER TABLE IF EXISTS ${SCHEMA}.payments_by_congressional_districts
+    ADD CONSTRAINT fk_payments_by_congressional_districts_sub_programs_id FOREIGN KEY (sub_program_id)
+    REFERENCES ${SCHEMA}.sub_programs (id) MATCH SIMPLE
+    ON UPDATE NO ACTION
+    ON DELETE NO ACTION
+    NOT VALID;
+
+
+ALTER TABLE IF EXISTS ${SCHEMA}.payments_by_congressional_districts
+    ADD CONSTRAINT fk_payments_by_congressional_districts_sub_sub_programs_id FOREIGN KEY (sub_sub_program_id)
+    REFERENCES ${SCHEMA}.sub_sub_programs (id) MATCH SIMPLE
+    ON UPDATE CASCADE
+    ON DELETE CASCADE
+    NOT VALID;
+
+
+ALTER TABLE IF EXISTS ${SCHEMA}.payments_by_congressional_districts
+    ADD CONSTRAINT fk_payments_by_congressional_districts_practice_categories_id FOREIGN KEY (practice_category_id)
+    REFERENCES ${SCHEMA}.practice_categories (id) MATCH SIMPLE
+    ON UPDATE CASCADE
+    ON DELETE CASCADE
+    NOT VALID;
+
+
+ALTER TABLE IF EXISTS ${SCHEMA}.payments_by_congressional_districts
+    ADD CONSTRAINT fk_payments_by_congressional_districts_practices_code FOREIGN KEY (practice_code)
+    REFERENCES ${SCHEMA}.practices (code) MATCH SIMPLE
+    ON UPDATE CASCADE
+    ON DELETE CASCADE
+    NOT VALID;
+
+
+ALTER TABLE IF EXISTS ${SCHEMA}.payments_by_congressional_districts
+    ADD CONSTRAINT fk_payments_by_congressional_districts_commodity_code FOREIGN KEY (commodity_code)
     REFERENCES ${SCHEMA}.commodities (code) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION
