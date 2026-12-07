@@ -59,13 +59,15 @@ if __name__ == '__main__':
                                      )
     title_i_data_parser.format_data()
 
-    title_ii_data_parser = DataParser(2014, 2023, "Title 2: Conservation",
+    title_ii_data_parser = DataParser(2014, 2025, "Title 2: Conservation",
                                       "../data/title-ii", "",
-                                      crp_csv_filename="CRP-total compiled (January 28 2025).csv",
+                                      crp_csv_filename="CRP-total compiled (November 4 2026).csv",
                                       acep_csv_filename="ACEP.csv",
                                       rcpp_csv_filename="RCPP.csv",
                                       eqip_csv_filename="EQIP Farm Bill.csv",
-                                      csp_csv_filename="CSP Farm Bill.csv")
+                                      eqip_county_csv_filename="EQIP Farm Bill County.csv",
+                                      csp_csv_filename="CSP Farm Bill.csv",
+                                      csp_county_csv_filename="CSP Farm Bill County.csv")
     title_ii_data_parser.format_data()
 
     snap_data_parser = DataParser(2014, 2024, "Supplemental Nutrition Assistance Program (SNAP)",
@@ -97,6 +99,17 @@ if __name__ == '__main__':
         # Title II data ingestion
         logger.info("Starting Title II data ingestion...")
         database.insert_data(title_ii_data_parser.program_data, schema_name)
+
+        if title_ii_data_parser.eqip_county_data is not None:
+            logger.info("Starting EQIP county data ingestion...")
+            database.insert_data(title_ii_data_parser.eqip_county_data, schema_name, "county")
+            logger.info(" EQIP county data ingestion complete.")
+
+        if title_ii_data_parser.csp_county_data is not None:
+            logger.info("Starting CSP county data ingestion...")
+            database.insert_data(title_ii_data_parser.csp_county_data, schema_name, "county")
+            logger.info(" CSP county data ingestion complete.")
+
         logger.info("Title II data ingestion complete.")
 
         # Title IV data ingestion
