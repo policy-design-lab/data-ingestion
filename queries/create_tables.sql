@@ -145,6 +145,23 @@ CREATE TABLE IF NOT EXISTS ${SCHEMA}.payments_by_counties
     CONSTRAINT uc_payments_by_counties UNIQUE (title_id, subtitle_id, program_id, sub_program_id, county_fips_code, year, commodity_code)
 );
 
+CREATE TABLE IF NOT EXISTS ${SCHEMA}.congressional_districts
+(
+    id integer NOT NULL GENERATED ALWAYS AS IDENTITY,
+    congress_number smallint NOT NULL,
+    state_fips_code character varying(2) NOT NULL,
+    district_number character varying(2) NOT NULL,
+    name character varying(100) NOT NULL,
+    CONSTRAINT pk_congressional_districts PRIMARY KEY (id),
+    CONSTRAINT uc_congressional_districts UNIQUE (congress_number, state_fips_code, district_number)
+);
+
+COMMENT ON TABLE ${SCHEMA}.congressional_districts
+    IS 'District identities and display names for a specific Congress. Payment year is independent of the selected Congress.';
+
+COMMENT ON COLUMN ${SCHEMA}.congressional_districts.district_number
+    IS 'Two-digit Census district number, including 00 for at-large districts.';
+
 CREATE TABLE IF NOT EXISTS ${SCHEMA}.payments_by_congressional_districts
 (
     id bigint NOT NULL GENERATED ALWAYS AS IDENTITY ( INCREMENT 1 START 100 MINVALUE 100 MAXVALUE 1000000 CACHE 1 ),
@@ -154,7 +171,7 @@ CREATE TABLE IF NOT EXISTS ${SCHEMA}.payments_by_congressional_districts
     sub_program_id smallint,
     sub_sub_program_id smallint,
     practice_category_id smallint,
-    cd_fips_code character varying(7) NOT NULL,
+    congressional_district_id integer NOT NULL,
     year smallint NOT NULL,
     payment numeric(14, 2),
     recipient_count bigint,
@@ -173,7 +190,7 @@ CREATE TABLE IF NOT EXISTS ${SCHEMA}.payments_by_congressional_districts
     practice_code_variant character varying(100),
     commodity_code smallint,
     CONSTRAINT pk_payments_by_congressional_districts PRIMARY KEY (id),
-    CONSTRAINT uc_payments_by_congressional_districts UNIQUE (title_id, subtitle_id, program_id, sub_program_id, cd_fips_code, year, commodity_code)
+    CONSTRAINT uc_payments_by_congressional_districts UNIQUE (title_id, subtitle_id, program_id, sub_program_id, congressional_district_id, year, commodity_code)
 );
 
 CREATE TABLE IF NOT EXISTS ${SCHEMA}.commodities
@@ -382,6 +399,16 @@ ALTER TABLE IF EXISTS ${SCHEMA}.payments_by_counties
     ON UPDATE NO ACTION
     ON DELETE NO ACTION
     NOT VALID;
+
+
+ALTER TABLE IF EXISTS ${SCHEMA}.payments_by_congressional_districts
+    ADD CONSTRAINT fk_payments_by_congressional_districts_district_id FOREIGN KEY (congressional_district_id)
+    REFERENCES ${SCHEMA}.congressional_districts (id) MATCH SIMPLE
+    ON UPDATE NO ACTION
+    ON DELETE NO ACTION;
+
+CREATE INDEX IF NOT EXISTS idx_payments_by_congressional_districts_district_id
+    ON ${SCHEMA}.payments_by_congressional_districts (congressional_district_id);
 
 
 ALTER TABLE IF EXISTS ${SCHEMA}.payments_by_congressional_districts
