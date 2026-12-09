@@ -1,0 +1,13 @@
+{
+  "congress": 119,
+  "census_vintage": 2024,
+  "source": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_cd119_500k.zip",
+  "provenance": "Copied from the supplied District Mapping/data/districts folder. No runtime download.",
+  "sha256": {
+    "districts/cb_2024_us_cd119_500k.cpg": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+    "districts/cb_2024_us_cd119_500k.dbf": "6038ba9016ac8f3110d500ced696cb98dc6fc1b5b0e9fa91787447c0dfd96779",
+    "districts/cb_2024_us_cd119_500k.prj": "0b9041e921d9ebb43247d314608fe9e38a0b008ee793067fc1806199ea1fb9dd",
+    "districts/cb_2024_us_cd119_500k.shp": "abc2bf5c0ebf7c557e2bb252f6e905cd72db1ab5d2d7514ee5ee9600df5b71e9",
+    "districts/cb_2024_us_cd119_500k.shx": "00d401ab0db7fcbdc86451a5356c484c8973a0abfe6e2297561646577aef5be2"
+  }
+}
