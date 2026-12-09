@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Update database schema to include congressional district level data. [#116](https://github.com/policy-design-lab/data-ingestion/issues/116)
+- Ingest and map title I county data to congressional districts. [#114](https://github.com/policy-design-lab/data-ingestion/issues/114)
+
 ## [0.10.0] - 2026-12-01
 
 ### Changed
