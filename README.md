@@ -45,18 +45,3 @@ options:
 ```bash
 python main.py -d "pdl_db" -u '' -p '' -c -C -i
 ```
-
-## Populate congressional district names
-
-After creating the schema from branch 116, populate district reference rows
-from the bundled district shapefile (no downloads):
-
-```bash
-cd src
-../venv/bin/python populate_congressional_districts.py --db_name YOUR_DATABASE --db_user YOUR_USER
-```
-
-Use `.pgpass` or `PGPASSWORD` for authentication. Optional arguments:
-`--schema-name pdl`, `--congress 119`, `--db_host localhost`, `--db_port 5432`,
-and `--district-data-dir PATH` (root containing `<congress>/districts/`).
-Rerunning updates names without changing existing district IDs.

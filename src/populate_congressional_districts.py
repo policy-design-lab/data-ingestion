@@ -1,13 +1,8 @@
 """Populate Congress-specific district names from bundled Census shapefiles."""
-import argparse
-import logging
 from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
-import psycopg2
-from psycopg2 import sql
-from psycopg2.extras import execute_values
 
 DEFAULT_DATA_DIR = Path(__file__).resolve().parents[1] / 'data' / 'district_mapping'
 STATE_NAMES = {
@@ -66,46 +61,3 @@ def load_congressional_districts(congress=119, data_dir=None):
     result['congress_number'] = congress
     return result[['congress_number', 'state_fips_code', 'district_number', 'name']].sort_values(
         ['state_fips_code', 'district_number']).reset_index(drop=True)
-
-
-def populate_congressional_districts(connection, schema_name='pdl', congress=119, data_dir=None):
-    """Upsert names atomically, preserving IDs used by existing payment rows."""
-    districts = load_congressional_districts(congress, data_dir)
-    statement = sql.SQL('''
-        INSERT INTO {}.congressional_districts
-            (congress_number, state_fips_code, district_number, name)
-        VALUES %s
-        ON CONFLICT (congress_number, state_fips_code, district_number)
-        DO UPDATE SET name = EXCLUDED.name
-    ''').format(sql.Identifier(schema_name))
-    rows = list(districts.itertuples(index=False, name=None))
-    with connection:
-        with connection.cursor() as cursor:
-            execute_values(cursor, statement, rows)
-    return len(rows)
-
-
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--db_name', '-d', required=True)
-    parser.add_argument('--db_user', '-u', default=None)
-    parser.add_argument('--db_host', default='localhost')
-    parser.add_argument('--db_port', type=int, default=5432)
-    parser.add_argument('--schema-name', '-N', default='pdl')
-    parser.add_argument('--congress', type=int, default=119)
-    parser.add_argument('--district-data-dir', type=Path, default=DEFAULT_DATA_DIR)
-    args = parser.parse_args(argv)
-    logging.basicConfig(level=logging.INFO)
-    # Use libpq authentication, including .pgpass or PGPASSWORD.
-    connection = psycopg2.connect(dbname=args.db_name, user=args.db_user,
-                                  host=args.db_host, port=args.db_port)
-    try:
-        count = populate_congressional_districts(connection, args.schema_name,
-                                                args.congress, args.district_data_dir)
-        logging.info('Populated %d district reference rows for Congress %d', count, args.congress)
-    finally:
-        connection.close()
-
-
-if __name__ == '__main__':
-    main()

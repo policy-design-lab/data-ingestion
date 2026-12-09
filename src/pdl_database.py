@@ -5,6 +5,8 @@ import pandas as pd
 from utils.county_matcher import match_counties
 import psycopg2
 from psycopg2 import Error
+from psycopg2 import sql
+from psycopg2.extras import execute_values
 
 
 class PDLDatabase:
@@ -330,6 +332,26 @@ class PDLDatabase:
                                              row['farm_count']) else None))
 
         self.connection.commit()
+
+    def insert_congressional_district_data(self, df: pd.DataFrame, schema_name: str):
+
+        if df is None or df.empty:
+            self.logger.info("No congressional district data to insert.")
+            return
+
+        columns = ["congress_number", "state_fips_code", "district_number", "name"]
+        rows = list(df[columns].itertuples(index=False, name=None))
+        statement = sql.SQL("""
+            INSERT INTO {}.congressional_districts
+                (congress_number, state_fips_code, district_number, name)
+            VALUES %s
+            ON CONFLICT (congress_number, state_fips_code, district_number)
+            DO UPDATE SET name = EXCLUDED.name
+        """).format(sql.Identifier(schema_name))
+
+        with self.connection:
+            execute_values(self.cursor, statement, rows)
+        self.logger.info(f"Inserted/updated {len(rows)} congressional districts")
 
     def insert_commodity_data(self, df: pd.DataFrame, schema_name: str):
         from psycopg2.extras import execute_values
