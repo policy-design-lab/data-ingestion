@@ -34,9 +34,9 @@ def load_congressional_districts(congress=119, data_dir=None):
         raise ValueError('Congress must be a positive small integer')
     congress = int(congress)
     directory = (Path(data_dir) if data_dir is not None else DEFAULT_DATA_DIR) / str(congress) / 'districts'
-    shapes = list(directory.glob('*.shp'))
+    shapes = list(directory.glob('*.shp')) + list(directory.glob('*.zip'))
     if len(shapes) != 1:
-        raise FileNotFoundError(f'Expected one bundled district shapefile in {directory}')
+        raise FileNotFoundError(f'Expected one bundled district shapefile or ZIP in {directory}')
     source = gpd.read_file(shapes[0], ignore_geometry=True)
     district_column = f'CD{congress}FP'
     required = {'STATEFP', district_column, 'CDSESSN'}

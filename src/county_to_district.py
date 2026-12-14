@@ -16,9 +16,10 @@ log = logging.getLogger(__name__)
 
 def load_layer(name, data_dir, exclude_fips=None):
     """Read a bundled shapefile layer into a GeoDataFrame."""
-    shp_files = list((Path(data_dir) / name).glob("*.shp"))
+    directory = Path(data_dir) / name
+    shp_files = list(directory.glob("*.shp")) + list(directory.glob("*.zip"))
     if len(shp_files) != 1:
-        raise FileNotFoundError(f"Expected one bundled {name} shapefile in {Path(data_dir) / name}")
+        raise FileNotFoundError(f"Expected one bundled {name} shapefile or ZIP in {Path(data_dir) / name}")
     shp = shp_files[0]
 
     try:
