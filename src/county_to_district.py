@@ -128,7 +128,7 @@ def _load_crosswalk(congress, data_dir):
 
 
 def map_county_data_to_districts(county_data, fips_col='fips_code',
-                                 value_columns=None, group_columns=None, congress=119,
+                                 value_columns=None, group_columns=None, congress=120,
                                  data_dir=None, crosswalk_df=None, unmatched='warn'):
     """Convert a county-level DataFrame to district-level output.
 

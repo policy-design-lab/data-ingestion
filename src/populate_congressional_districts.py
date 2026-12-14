@@ -23,7 +23,7 @@ STATE_NAMES = {
 }
 
 
-def load_congressional_districts(congress=119, data_dir=None):
+def load_congressional_districts(congress=120, data_dir=None):
     """Return district reference rows without downloading data or reading counties.
 
     Include every district in the shapefile, including nonvoting districts.
