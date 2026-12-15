@@ -98,6 +98,10 @@ if __name__ == '__main__':
             logger.info("Starting Title I county-level data ingestion...")
             database.insert_data(title_i_data_parser.title_i_county_data, schema_name, "county")
 
+        if title_i_data_parser.title_i_district_data is not None:
+            logger.info("Starting Title I congressional district data ingestion...")
+            database.insert_data(title_i_data_parser.title_i_district_data, schema_name, "district")
+
         logger.info("Title I data ingestion complete.")
 
         # Title II data ingestion
