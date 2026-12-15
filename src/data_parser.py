@@ -1,5 +1,6 @@
 import os
 import pandas as pd
+from county_to_district import map_county_data_to_districts
 
 pd.options.mode.copy_on_write = True
 
@@ -203,6 +204,7 @@ class DataParser:
             self.dmc_data = None
             self.sada_data = None
             self.title_i_county_data = None
+            self.title_i_district_data = None
 
             self.base_acres_csv_filepath_arc_co = str(
                 os.path.join(data_folder, kwargs["base_acres_csv_filename_arc_co"]))
@@ -602,6 +604,9 @@ class DataParser:
             if county_data_frames:
                 self.title_i_county_data = pd.concat(county_data_frames, ignore_index=True)
                 print(f"Title I county data prepared: {len(self.title_i_county_data)} rows")
+
+                self.title_i_district_data = map_county_data_to_districts(self.title_i_county_data, congress=120)
+                print(f"Title I district data prepared: {len(self.title_i_district_data)} rows")
 
         elif self.title_name == "Title 2: Conservation":
 

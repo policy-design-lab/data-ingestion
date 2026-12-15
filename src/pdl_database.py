@@ -5,6 +5,8 @@ import pandas as pd
 from utils.county_matcher import match_counties
 import psycopg2
 from psycopg2 import Error
+from psycopg2 import sql
+from psycopg2.extras import execute_values
 
 
 class PDLDatabase:
@@ -184,6 +186,27 @@ class PDLDatabase:
                 # self.connection.commit()
                 self.logger.info(f"Added {len(missing_counties)} new counties to the database")
 
+        elif geo_level == "district":
+            geo_key = geo_column = "congressional_district_id"
+            table_name = "payments_by_congressional_districts"
+            keys = ["congress_number", "state_fips_code", "district_number"]
+            self.cursor.execute(sql.SQL("""
+                SELECT congress_number, state_fips_code, district_number, id
+                FROM {}.congressional_districts
+            """).format(sql.Identifier(schema_name)))
+            district_ids = {tuple(record[:3]): record[3] for record in self.cursor.fetchall()}
+            identities = list(data_frame[keys].itertuples(index=False, name=None))
+            missing = set(identities) - district_ids.keys()
+            if missing:
+                raise ValueError(f"Missing congressional district references: {missing}")
+            data_frame = data_frame.copy()
+            data_frame[geo_key] = [district_ids[key] for key in identities]
+            # Round area-weighted counts only after aggregation to the district level.
+            for column in ("recipient_count", "farm_count", "contract_count"):
+                if column in data_frame:
+                    data_frame[column] = data_frame[column].round().astype("Int64")
+            data_frame = data_frame.astype(object).where(data_frame.notna(), None)
+
         # Iterate through the Pandas data frame and insert data into the tables
         for index, row in data_frame.iterrows():
             if index % 100 == 0:
@@ -330,6 +353,26 @@ class PDLDatabase:
                                              row['farm_count']) else None))
 
         self.connection.commit()
+
+    def insert_congressional_district_data(self, df: pd.DataFrame, schema_name: str):
+
+        if df is None or df.empty:
+            self.logger.info("No congressional district data to insert.")
+            return
+
+        columns = ["congress_number", "state_fips_code", "district_number", "name"]
+        rows = list(df[columns].itertuples(index=False, name=None))
+        statement = sql.SQL("""
+            INSERT INTO {}.congressional_districts
+                (congress_number, state_fips_code, district_number, name)
+            VALUES %s
+            ON CONFLICT (congress_number, state_fips_code, district_number)
+            DO UPDATE SET name = EXCLUDED.name
+        """).format(sql.Identifier(schema_name))
+
+        with self.connection:
+            execute_values(self.cursor, statement, rows)
+        self.logger.info(f"Inserted/updated {len(rows)} congressional districts")
 
     def insert_commodity_data(self, df: pd.DataFrame, schema_name: str):
         from psycopg2.extras import execute_values

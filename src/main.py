@@ -2,6 +2,7 @@ import logging
 from data_parser import DataParser
 from pdl_cli import PolicyDesignLabDataCLI
 from pdl_database import PDLDatabase
+from populate_congressional_districts import load_congressional_districts
 
 # Write a command line program to create a PostgreSQL database and tables, and insert/update data into the tables.
 
@@ -84,6 +85,9 @@ if __name__ == '__main__':
     crop_insurance_data_parser.format_data()
 
     if cli.args.insert_data:
+        congressional_district_data = load_congressional_districts()
+        database.insert_congressional_district_data(congressional_district_data, schema_name)
+
         # Title I data ingestion
         logger.info("Starting Title I data ingestion...")
         database.insert_data(title_i_data_parser.program_data, schema_name)
@@ -93,6 +97,10 @@ if __name__ == '__main__':
         if title_i_data_parser.title_i_county_data is not None:
             logger.info("Starting Title I county-level data ingestion...")
             database.insert_data(title_i_data_parser.title_i_county_data, schema_name, "county")
+
+        if title_i_data_parser.title_i_district_data is not None:
+            logger.info("Starting Title I congressional district data ingestion...")
+            database.insert_data(title_i_data_parser.title_i_district_data, schema_name, "district")
 
         logger.info("Title I data ingestion complete.")
 
